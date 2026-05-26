@@ -1,27 +1,20 @@
 <?php
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path' => '/',
-        'secure' => false,
-        'httponly' => false,
-        'samesite' => 'Lax'
-    ]);
-
-    session_start();
-}
+require_once __DIR__ . "/config/session.php";
 
 define("SESSION_TIMEOUT", 3600);
 
 function requireAuth() {
 
     if (!isset($_SESSION["user_id"])) {
+
         http_response_code(401);
+
         echo json_encode([
             "data" => null,
             "error" => "Não autenticado"
         ]);
+
         exit;
     }
 
@@ -30,14 +23,17 @@ function requireAuth() {
     }
 
     if (time() - $_SESSION["last_activity"] > SESSION_TIMEOUT) {
+
         session_unset();
         session_destroy();
 
         http_response_code(401);
+
         echo json_encode([
             "data" => null,
             "error" => "Sessão expirada"
         ]);
+
         exit;
     }
 

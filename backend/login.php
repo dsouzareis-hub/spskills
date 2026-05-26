@@ -1,31 +1,7 @@
 <?php
-
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path' => '/',
-    'domain' => '',
-    'secure' => false,
-
-    'samesite' => 'Lax'
-]);
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-header("Content-Type: application/json; charset=utf-8");
-header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(200);
-    exit;
-}
-
-require_once "db.php";
-
+require_once __DIR__ . "/config/session.php";
+require_once __DIR__ . "/config/cors.php";
+require_once __DIR__ . "/db.php";
 $MAX_TENTATIVAS = 3;
 $BLOQUEIO_SEGUNDOS = 30;
 
@@ -36,7 +12,11 @@ $senha = trim($data["senha"] ?? "");
 
 if (!$email || !$senha) {
     http_response_code(400);
-    echo json_encode(["error" => "Email e senha são obrigatórios"]);
+
+    echo json_encode([
+        "error" => "Email e senha são obrigatórios"
+    ]);
+
     exit;
 }
 
@@ -53,18 +33,27 @@ if (!isset($_SESSION[$key])) {
 $controle = &$_SESSION[$key];
 
 if (time() < $controle["bloqueado_ate"]) {
+
     $restante = $controle["bloqueado_ate"] - time();
 
     http_response_code(429);
+
     echo json_encode([
         "error" => "Muitas tentativas. Aguarde.",
         "retry_after" => $restante
     ]);
+
     exit;
 }
 
-$stmt = $conn->prepare("SELECT * FROM usuarios WHERE email = ?");
+$stmt = $conn->prepare("
+    SELECT * 
+    FROM usuarios 
+    WHERE email = ?
+");
+
 $stmt->bind_param("s", $email);
+
 $stmt->execute();
 
 $user = $stmt->get_result()->fetch_assoc();
@@ -76,23 +65,29 @@ if (!$user || !password_verify($senha, $user["senha"])) {
     $restantes = $MAX_TENTATIVAS - $controle["tentativas"];
 
     if ($controle["tentativas"] >= $MAX_TENTATIVAS) {
+
         $controle["bloqueado_ate"] = time() + $BLOQUEIO_SEGUNDOS;
+
         $controle["tentativas"] = 0;
 
         http_response_code(429);
+
         echo json_encode([
             "error" => "Muitas tentativas. Aguarde.",
             "retry_after" => $BLOQUEIO_SEGUNDOS,
             "tentativas_restantes" => 0
         ]);
+
         exit;
     }
 
     http_response_code(401);
+
     echo json_encode([
         "error" => "Credenciais inválidas",
         "tentativas_restantes" => $restantes
     ]);
+
     exit;
 }
 

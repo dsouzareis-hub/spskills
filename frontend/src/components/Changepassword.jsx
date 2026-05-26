@@ -1,5 +1,7 @@
 import { useState } from "react";
 import "../styles/modal.css";
+import API_BASE_URL from "../api/config/api.js";
+
 
 export default function ChangePassword({ onClose }) {
   const [senhaAtual, setSenhaAtual] = useState("");
@@ -15,7 +17,7 @@ export default function ChangePassword({ onClose }) {
     setMsg("");
 
     try {
-      const res = await fetch("http://localhost:8000/change-password.php", {
+      const res = await fetch(`${API_BASE_URL}/change-password.php`, {
         method: "POST",
         credentials: "include",
         headers: {

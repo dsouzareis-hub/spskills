@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import API_BASE_URL from "../api/config/api.js";
 import "../styles/index.css";
 import "../styles/navbar.css";
 import "../styles/footer.css";
@@ -18,7 +19,7 @@ export default function Home() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await fetch("http://localhost:8000/me.php", {
+        const res = await fetch(`${API_BASE_URL}/me.php`, {
           method: "GET",
           credentials: "include",
         });
@@ -43,7 +44,7 @@ export default function Home() {
 
   const fetchItens = async () => {
     try {
-      const res = await fetch("http://localhost:8000/itens.php", {
+      const res = await fetch(`${API_BASE_URL}/itens.php`, {
         method: "GET",
         credentials: "include",
       });
@@ -60,7 +61,7 @@ export default function Home() {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:8000/itens.php", {
+      const res = await fetch(`${API_BASE_URL}/itens.php`, {
         method: editandoId ? "PUT" : "POST",
         credentials: "include",
         headers: {
@@ -93,7 +94,7 @@ export default function Home() {
 
   const handleDelete = async (id) => {
     try {
-      const res = await fetch("http://localhost:8000/itens.php", {
+      const res = await fetch(`${API_BASE_URL}/itens.php`, {
         method: "DELETE",
         credentials: "include",
         headers: {

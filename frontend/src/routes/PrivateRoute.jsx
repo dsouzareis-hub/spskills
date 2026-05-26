@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import API_BASE_URL from "../api/config/api.js";
 
 export default function PrivateRoute({ children }) {
   const [auth, setAuth] = useState(null);
@@ -8,7 +9,7 @@ export default function PrivateRoute({ children }) {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const res = await fetch("http://localhost:8000/me.php", {
+        const res = await fetch(`${API_BASE_URL}/me.php`, {
           credentials: "include",
         });
 
@@ -17,7 +18,6 @@ export default function PrivateRoute({ children }) {
           return;
         }
 
-        // 🔥 evita quebra se backend retornar erro/HTML
         const text = await res.text();
 
         try {

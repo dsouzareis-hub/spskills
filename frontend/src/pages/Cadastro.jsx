@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import API_BASE_URL from "../api/config/api.js";
 import "../styles/index.css";
 import "../styles/navbar.css";
 import "../styles/footer.css";
@@ -18,7 +19,7 @@ export default function Cadastro() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await fetch("http://localhost:8000/me.php", {
+        const res = await fetch(`${API_BASE_URL}/me.php`, {
           credentials: "include",
         });
 
@@ -52,7 +53,7 @@ export default function Cadastro() {
         return;
       }
 
-      const response = await fetch("http://localhost:8000/cadastro.php", {
+      const response = await fetch(`${API_BASE_URL}/cadastro.php`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

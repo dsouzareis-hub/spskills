@@ -2,7 +2,7 @@ import "../styles/navbar.css";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import logo from "../images/logo_general_eletric.png";
-import ChangePassword from "./ChangePassword";
+import API_BASE_URL from "../api/config/api.js";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -12,7 +12,7 @@ export default function Navbar() {
 
   const checkSession = async () => {
     try {
-      const res = await fetch("http://localhost:8000/me.php", {
+      const res = await fetch(`${API_BASE_URL}/me.php`, {
         credentials: "include",
       });
 
@@ -37,7 +37,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     try {
-      await fetch("http://localhost:8000/logout.php", {
+      await fetch(`${API_BASE_URL}/logout.php`, {
         method: "POST",
         credentials: "include",
       });

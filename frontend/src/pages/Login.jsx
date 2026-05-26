@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import API_BASE_URL from "../api/config/api.js";
 import "../styles/index.css";
 import "../styles/navbar.css";
 import "../styles/footer.css";
@@ -43,7 +44,7 @@ export default function Login() {
         return;
       }
 
-      const response = await fetch("http://localhost:8000/login.php", {
+      const response = await fetch(`${API_BASE_URL}/login.php`, {
         method: "POST",
         credentials: "include",
         headers: {
